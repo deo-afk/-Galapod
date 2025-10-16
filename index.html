@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Click the Circle</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      color: orange;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 20px 0 10px;
+    }
+
+    #circle {
+      width: 60px;
+      height: 60px;
+      background: 3D circle;
+      border-radius: 50%;
+      position: absolute;
+      cursor: pointer;
+    }
+
+    #score, #timer {
+      font-size: 1.5rem;
+      margin: 10px;
+    }
+
+    #game-over {
+      display: rotating circle;
+      font-size: 2rem;
+      color: red;
+      margin-top: 20px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Click the Circle</h1>
+<div id="score">Score: 0</div>
+<div id="timer">Time: 30</div>
+<div id="circle"></div>
+<div id="game-over">Game Over!💨 <br><button onclick="restartGame()">Play Again</button></div><audio id="click-sound" src="https://www.soundjay.com/button/sounds/button-09.mp3" preload="auto"></audio>
+
+<script>
+  const circle = document.getElementById('circle');
+  const scoreDisplay = document.getElementById('score');
+  const timerDisplay = document.getElementById('timer');
+  const gameOver = document.getElementById('game-over');
+  const clickSound = document.getElementById('click-sound');
+
+  let score = 0;
+  let timeLeft = 30;
+  let speed = 800;
+  let timer;
+  let moveInterval;
+
+  function moveCircle() {
+    const x = Math.random() * (window.innerWidth - 60);
+    const y = Math.random() * (window.innerHeight - 60);
+    circle.style.left = x + 'px';
+    circle.style.top = y + 'px';
+  }
+
+  function updateScore() {
+    score++;
+    scoreDisplay.textContent = 'Score: ' + score;
+    clickSound.play();
+
+    if (score % 5 === 0 && speed > 300) {
+      clearInterval(moveInterval);
+      speed -= 100;
+      moveInterval = setInterval(moveCircle, speed);
+    }
+  }
+
+  function startTimer() {
+    timer = setInterval(() => {
+      timeLeft--;
+      timerDisplay.textContent = 'Time: ' + timeLeft;
+      if (timeLeft === 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function endGame() {
+    clearInterval(timer);
+    clearInterval(moveInterval);
+    circle.style.display = 'none';gameOver.style.display = 'block';
+  }
+
+  function restartGame() {
+    score = 0;
+    timeLeft = 30;
+    speed = 800;
+    scoreDisplay.textContent = 'Score: 0';
+    timerDisplay.textContent = 'Time: 30';
+    gameOver.style.display = 'none';
+    circle.style.display = 'block';
+    moveCircle();
+    moveInterval = setInterval(moveCircle, speed);
+    startTimer();
+  }
+
+  circle.addEventListener('click', updateScore);
+
+  // Start game on load
+  restartGame();
+</script>
+
+</body>
+</html>
